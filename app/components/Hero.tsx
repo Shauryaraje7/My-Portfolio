@@ -1,323 +1,319 @@
 "use client";
 
-import { motion, useScroll, useTransform, Variants } from "framer-motion";
-import { ArrowRight, Mail, ChevronDown, Code2, Terminal, Layers } from "lucide-react";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { ArrowRight, Mail, ChevronDown } from "lucide-react";
 import { personalInfo } from "@/app/data/portfolio";
 
-const ease = [0.16, 1, 0.3, 1] as [number, number, number, number];
+const ease = [0.16, 1, 0.3, 1] as const;
 
-const containerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.1, delayChildren: 0.2 },
-  },
-};
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 28 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease } },
-};
-
-// Layered Developer/Product Composition
-function HeroVisual() {
+/* Floating code snippet orbiting the hero */
+function CodeOrbit({ delay = 0, top, left, right, code }: {
+  delay?: number; top?: string; left?: string; right?: string; code: string;
+}) {
   return (
-    <div className="relative w-full max-w-[650px] mx-auto select-none aspect-square md:aspect-[4/3] flex items-center justify-center">
-      
-      {/* Subtle ambient backdrop glow */}
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: [0, -6, 0] }}
+      transition={{
+        opacity: { delay, duration: 0.6 },
+        y: { delay, duration: 5, repeat: Infinity, ease: "easeInOut" },
+      }}
+      className="absolute font-mono text-[10px] text-white/30 bg-white/[0.03] border border-white/[0.06] backdrop-blur-sm px-3 py-1.5 rounded-md select-none z-20 hidden lg:block"
+      style={{ top, left, right }}
+    >
+      {code}
+    </motion.div>
+  );
+}
+
+/* Central visual: abstract layered UI composition */
+function HeroArt() {
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.96, y: 24 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ duration: 1, delay: 0.35, ease }}
+      className="relative w-full max-w-[560px] mx-auto select-none"
+      style={{ aspectRatio: "4/3" }}
+    >
+      {/* Ambient glow behind composition */}
       <div
-        className="absolute inset-0 pointer-events-none rounded-[3rem]"
+        className="absolute inset-0 pointer-events-none rounded-3xl"
         style={{
           background:
-            "radial-gradient(circle at 50% 50%, rgba(0,255,136,0.08) 0%, transparent 60%)",
+            "radial-gradient(circle at 55% 45%, rgba(0,255,136,0.1) 0%, transparent 65%)",
         }}
       />
 
-      {/* Floating Tech Labels */}
-      <motion.div
-        animate={{ y: [-5, 5, -5] }}
-        transition={{ repeat: Infinity, duration: 6, ease: "easeInOut" }}
-        className="absolute top-[8%] left-[8%] text-[10px] font-mono text-[var(--text-muted)] bg-[rgba(255,255,255,0.02)] border border-white/5 px-2.5 py-1 rounded-md backdrop-blur-sm z-10"
-      >
-        React
-      </motion.div>
-      <motion.div
-        animate={{ y: [5, -5, 5] }}
-        transition={{ repeat: Infinity, duration: 5, ease: "easeInOut", delay: 1 }}
-        className="absolute top-[12%] right-[10%] text-[10px] font-mono text-[var(--text-muted)] bg-[rgba(255,255,255,0.02)] border border-white/5 px-2.5 py-1 rounded-md backdrop-blur-sm z-10"
-      >
-        Next.js
-      </motion.div>
-      <motion.div
-        animate={{ y: [-4, 4, -4] }}
-        transition={{ repeat: Infinity, duration: 7, ease: "easeInOut", delay: 2 }}
-        className="absolute bottom-[28%] left-[2%] text-[10px] font-mono text-[var(--text-muted)] bg-[rgba(255,255,255,0.02)] border border-white/5 px-2.5 py-1 rounded-md backdrop-blur-sm z-30"
-      >
-        TypeScript
-      </motion.div>
-      <motion.div
-        animate={{ y: [4, -4, 4] }}
-        transition={{ repeat: Infinity, duration: 5.5, ease: "easeInOut", delay: 0.5 }}
-        className="absolute bottom-[20%] right-[30%] text-[10px] font-mono text-[var(--text-muted)] bg-[rgba(255,255,255,0.02)] border border-white/5 px-2.5 py-1 rounded-md backdrop-blur-sm z-30"
-      >
-        AWS
-      </motion.div>
-
-      {/* 1. MAIN BROWSER / PRODUCT WINDOW */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, ease }}
-        className="absolute w-[82%] h-[72%] top-[8%] left-[9%] rounded-xl border border-[var(--border-subtle)] bg-[#09090b] overflow-hidden shadow-[0_32px_80px_rgba(0,0,0,0.6)]"
-      >
-        {/* Browser Header */}
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-[var(--border-subtle)] bg-[#0c0c0e]">
+      {/* ── Main browser window ── */}
+      <div className="absolute inset-[8%] rounded-2xl overflow-hidden border border-white/[0.08] bg-[#08090a] shadow-[0_40px_80px_rgba(0,0,0,0.7)]">
+        {/* Browser chrome */}
+        <div className="flex items-center gap-3 px-4 py-3 bg-[#0c0d0f] border-b border-white/[0.05]">
           <div className="flex gap-1.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" />
-            <div className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" />
-            <div className="w-2.5 h-2.5 rounded-full bg-[#28c840]" />
+            {["#ff5f57","#febc2e","#28c840"].map((c) => (
+              <div key={c} className="w-[10px] h-[10px] rounded-full" style={{ background: c }} />
+            ))}
           </div>
-          {/* URL Bar */}
-          <div className="flex-1 max-w-[200px] h-6 rounded bg-[rgba(255,255,255,0.03)] border border-white/5 flex items-center px-3">
-            <span className="text-[9px] font-mono text-white/30 truncate">application.production</span>
+          <div className="flex-1 max-w-[180px] h-5 rounded bg-white/[0.04] border border-white/[0.04] flex items-center px-2.5">
+            <span className="font-mono text-[8px] text-white/25 truncate">carelixy.com · secure</span>
           </div>
         </div>
 
-        {/* Product UI Layout */}
-        <div className="flex h-[calc(100%-48px)]">
+        {/* App layout inside */}
+        <div className="flex h-[calc(100%-40px)]">
           {/* Sidebar */}
-          <div className="w-[20%] min-w-[60px] border-r border-white/5 p-3 space-y-3 flex flex-col items-center sm:items-start bg-[rgba(255,255,255,0.01)]">
-            <div className="w-6 h-6 rounded bg-white/10 mb-2" />
-            <div className="w-full h-2 rounded bg-white/5 hidden sm:block" />
-            <div className="w-3/4 h-2 rounded bg-white/5 hidden sm:block" />
-            <div className="w-full h-2 rounded bg-[var(--accent)] hidden sm:block opacity-50" />
-            <div className="w-1/2 h-2 rounded bg-white/5 hidden sm:block" />
+          <div className="w-[22%] border-r border-white/[0.04] bg-white/[0.01] p-3 flex flex-col gap-2">
+            <div className="w-7 h-7 rounded-lg bg-[rgba(0,255,136,0.12)] border border-[rgba(0,255,136,0.2)] mb-1" />
+            {[1,0.6,0.8,0.5].map((o,i) => (
+              <div key={i} className="h-1.5 rounded-full bg-white/10" style={{ opacity: o, width: i === 0 ? "85%" : i === 1 ? "60%" : i === 2 ? "75%" : "50%" }} />
+            ))}
           </div>
-          {/* Main Content */}
-          <div className="flex-1 p-4 md:p-6 space-y-4 overflow-hidden">
-            {/* Top Header Mock */}
-            <div className="flex justify-between items-center mb-4">
-               <div className="w-1/4 h-3 rounded bg-white/10" />
-               <div className="w-8 h-8 rounded-full bg-white/5" />
+
+          {/* Main content */}
+          <div className="flex-1 p-5 space-y-4">
+            {/* Top row */}
+            <div className="flex items-center justify-between">
+              <div className="h-2.5 w-28 rounded bg-white/10" />
+              <div className="w-7 h-7 rounded-full bg-white/[0.05] border border-white/[0.06]" />
             </div>
-            {/* Top Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="h-16 rounded-lg bg-[rgba(255,255,255,0.02)] border border-white/5 p-3 flex flex-col justify-between">
-                  <div className="w-1/2 h-2 rounded bg-white/10" />
-                  <div className="w-3/4 h-3 rounded bg-white/20" />
+
+            {/* Stat cards */}
+            <div className="grid grid-cols-3 gap-2.5">
+              {[
+                { w: "55%", v: "1,284" },
+                { w: "40%", v: "98.2%" },
+                { w: "48%", v: "47ms" },
+              ].map(({ w, v }, i) => (
+                <div key={i} className="rounded-lg bg-white/[0.03] border border-white/[0.04] p-2.5 flex flex-col gap-1.5">
+                  <div className="h-1.5 rounded bg-white/10" style={{ width: w }} />
+                  <div className="h-3 w-3/4 rounded bg-white/20" />
+                  <div className="font-mono text-[8px] text-[var(--accent)] font-bold">{v}</div>
                 </div>
               ))}
             </div>
-            {/* Chart Area */}
-            <div className="h-28 rounded-lg bg-[rgba(255,255,255,0.01)] border border-white/5 p-4 relative overflow-hidden">
-              <div className="w-1/3 h-2 rounded bg-white/10 mb-4" />
-              {/* Fake Chart Lines */}
-              <svg className="absolute bottom-0 left-0 w-full h-[70%] text-[var(--accent)] opacity-20" preserveAspectRatio="none" viewBox="0 0 100 100">
-                <path d="M0,100 L0,50 Q25,30 50,60 T100,20 L100,100 Z" fill="currentColor" />
+
+            {/* Chart */}
+            <div className="h-24 rounded-lg bg-white/[0.02] border border-white/[0.04] p-3 relative overflow-hidden">
+              <div className="h-1.5 w-16 rounded bg-white/10 mb-3" />
+              <svg className="absolute bottom-0 left-0 w-full h-[65%]" preserveAspectRatio="none" viewBox="0 0 100 50">
+                <defs>
+                  <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#00ff88" stopOpacity="0.25" />
+                    <stop offset="100%" stopColor="#00ff88" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                <path d="M0,50 L0,28 Q12,18 25,22 T50,12 T75,16 T100,6 L100,50 Z" fill="url(#cg)" />
+                <path d="M0,28 Q12,18 25,22 T50,12 T75,16 T100,6" fill="none" stroke="#00ff88" strokeWidth="1.5" strokeOpacity="0.7" />
               </svg>
-              <svg className="absolute bottom-0 left-0 w-full h-[70%] text-[#38bdf8] opacity-10" preserveAspectRatio="none" viewBox="0 0 100 100">
-                <path d="M0,100 L0,80 Q25,60 50,70 T100,40 L100,100 Z" fill="currentColor" />
-              </svg>
             </div>
           </div>
         </div>
-      </motion.div>
+      </div>
 
-      {/* 2. SMALL CODE WINDOW */}
+      {/* ── Code snippet card (bottom-left) ── */}
       <motion.div
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.8, delay: 0.2, ease }}
-        className="absolute w-[55%] sm:w-[45%] top-[55%] left-0 sm:-left-[5%] rounded-xl border border-[var(--border-subtle)] bg-[#040405]/95 backdrop-blur-md overflow-hidden shadow-[0_20px_40px_rgba(0,0,0,0.8)] z-20"
+        initial={{ opacity: 0, x: -20, y: 20 }}
+        animate={{ opacity: 1, x: 0, y: 0 }}
+        transition={{ duration: 0.8, delay: 0.6, ease }}
+        className="absolute -bottom-4 -left-6 w-52 rounded-xl border border-white/[0.08] bg-[#04050a]/95 backdrop-blur-md overflow-hidden shadow-[0_24px_48px_rgba(0,0,0,0.9)] z-30"
       >
-        <div className="flex items-center gap-2 px-3 py-2 border-b border-white/5 bg-[#09090b]">
-          <Code2 size={10} className="text-[var(--accent)]" />
-          <span className="text-[9px] font-mono text-white/50">build.ts</span>
+        <div className="flex items-center gap-2 px-3 py-2 border-b border-white/[0.05] bg-[#08090e]">
+          <div className="w-2 h-2 rounded-full bg-[var(--accent)]" />
+          <span className="font-mono text-[8px] text-white/40">api.ts — live</span>
         </div>
-        <div className="p-4 font-mono text-[10px] md:text-[11px] leading-relaxed overflow-x-auto">
-          <div className="text-white/40">
-            <span className="text-[#f43f5e]">const</span> <span className="text-[#fbbf24]">product</span> = <span className="text-[#f43f5e]">await</span> <span className="text-[#6366f1]">build</span>(&#123;
-          </div>
-          <div className="pl-4 text-white/60">
-            <span className="text-[#38bdf8]">stack</span>: [<span className="text-[#a3e635]">'React'</span>, <span className="text-[#a3e635]">'Next.js'</span>],
-          </div>
-          <div className="pl-4 text-white/60">
-            <span className="text-[#38bdf8]">target</span>: <span className="text-[#a3e635]">'web'</span>
-          </div>
-          <div className="text-white/40">&#125;);</div>
+        <div className="p-3 font-mono text-[9px] leading-[1.7]">
+          <div><span className="text-[#f43f5e]">const</span> <span className="text-[#fbbf24]">response</span> = <span className="text-[#f43f5e]">await</span></div>
+          <div className="pl-3"><span className="text-[#6366f1]">api</span>.<span className="text-[#34d399]">analyze</span>(<span className="text-white/50">doc</span>)</div>
+          <div><span className="text-white/30">// ✓ AI complete</span></div>
         </div>
       </motion.div>
 
-      {/* 3. SMALL MOBILE PHONE */}
+      {/* ── Mobile phone (right) ── */}
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: 0.4, ease }}
-        className="absolute w-[22%] sm:w-[18%] min-w-[90px] right-[5%] sm:right-[2%] bottom-[10%] rounded-[1.25rem] border-4 border-[#1a1a1c] bg-[#000] overflow-hidden shadow-[0_24px_48px_rgba(0,0,0,0.9)] z-30 aspect-[1/2.1]"
+        initial={{ opacity: 0, x: 20, y: 20 }}
+        animate={{ opacity: 1, x: 0, y: 0 }}
+        transition={{ duration: 0.8, delay: 0.75, ease }}
+        className="absolute -bottom-2 -right-4 w-[76px] rounded-[18px] border-[3px] border-[#1c1c1e] bg-black overflow-hidden shadow-[0_20px_40px_rgba(0,0,0,0.9)] z-30"
+        style={{ aspectRatio: "9/19" }}
       >
-        {/* Dynamic Island / Notch */}
-        <div className="absolute top-1.5 left-1/2 -translate-x-1/2 w-1/3 h-3 bg-[#1a1a1c] rounded-full z-10" />
-        
-        {/* Mobile UI */}
-        <div className="h-full w-full bg-[#0c0c0e] flex flex-col pt-6">
-          {/* Content */}
-          <div className="px-2 flex-1 space-y-2">
-            <div className="w-1/2 h-2 rounded bg-white/20 mb-3 ml-1" />
-            <div className="w-full aspect-[4/3] rounded-md bg-[rgba(255,255,255,0.03)] border border-white/5 flex items-center justify-center relative overflow-hidden">
-                <div className="w-6 h-6 rounded-full bg-[rgba(0,255,136,0.1)] flex items-center justify-center">
-                    <div className="w-2 h-2 rounded-full bg-[var(--accent)]" />
-                </div>
-            </div>
-            <div className="space-y-1.5 mt-2">
-              <div className="h-6 rounded bg-[rgba(255,255,255,0.02)] w-full" />
-              <div className="h-6 rounded bg-[rgba(255,255,255,0.02)] w-full" />
-              <div className="h-6 rounded bg-[rgba(255,255,255,0.02)] w-full" />
+        <div className="absolute top-1.5 left-1/2 -translate-x-1/2 w-1/3 h-[6px] bg-[#1c1c1e] rounded-full z-10" />
+        <div className="h-full w-full bg-[#0c0c0e] flex flex-col pt-5 px-1.5 pb-1.5 gap-1.5">
+          <div className="h-1.5 w-1/2 bg-white/20 rounded-full" />
+          <div className="flex-1 rounded-md bg-white/[0.03] border border-white/[0.05] flex items-center justify-center">
+            <div className="w-4 h-4 rounded-full bg-[var(--accent)]/20 flex items-center justify-center">
+              <div className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
             </div>
           </div>
-          {/* Bottom Bar */}
-          <div className="h-6 border-t border-white/5 flex items-center justify-center">
-            <div className="w-1/3 h-1 rounded-full bg-white/20" />
+          <div className="space-y-1">
+            {[1,1,0.6].map((o,i) => <div key={i} className="h-[10px] rounded bg-white/[0.04]" style={{ opacity: o, width: i === 2 ? "60%" : "100%" }} />)}
           </div>
+          <div className="h-0.5 rounded-full bg-white/20 w-1/3 mx-auto mt-0.5" />
         </div>
       </motion.div>
-
-    </div>
+    </motion.div>
   );
 }
 
 export default function Hero() {
   const { scrollY } = useScroll();
-  const indicatorOpacity = useTransform(scrollY, [0, 300], [1, 0]);
-
-  const headlineWords = personalInfo.headline.split(" ");
+  const indicatorY = useTransform(scrollY, [0, 200], [0, 16]);
+  const indicatorOpacity = useTransform(scrollY, [0, 250], [1, 0]);
 
   return (
     <section
       id="hero"
       className="relative flex items-center overflow-hidden grid-bg"
-      style={{ minHeight: "calc(100vh - 80px)" }}
+      style={{ minHeight: "100svh", paddingTop: "68px" }}
     >
-      {/* Radial glow */}
+      {/* Top ambient glow */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "radial-gradient(ellipse 100% 70% at 50% 0%, rgba(0,255,136,0.06) 0%, transparent 60%)",
+            "radial-gradient(ellipse 90% 60% at 50% -10%, rgba(0,255,136,0.07) 0%, transparent 60%)",
         }}
       />
-      {/* Top fade */}
-      <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-[var(--bg-primary)] to-transparent pointer-events-none z-10" />
+      <div className="absolute top-0 inset-x-0 h-40 bg-gradient-to-b from-[var(--bg-primary)] to-transparent pointer-events-none z-10" />
 
-      <div className="w-full max-w-[1440px] mx-auto px-6 md:px-12 lg:px-16 pt-20 pb-16 lg:pt-0 lg:pb-0 relative z-10">
-        <div className="grid lg:grid-cols-[1fr_1fr] gap-12 lg:gap-8 xl:gap-16 items-center">
+      {/* Floating code labels */}
+      <CodeOrbit top="18%" left="8%" code="React · Next.js" delay={0.8} />
+      <CodeOrbit top="22%" right="7%" code="TypeScript" delay={1.0} />
+      <CodeOrbit top="62%" left="5%" code="Node.js · FastAPI" delay={1.2} />
+      <CodeOrbit top="68%" right="9%" code="AWS · Docker" delay={1.4} />
 
-          {/* LEFT — Text */}
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="flex flex-col"
-          >
+      <div className="w-full container-main pt-16 pb-20 lg:pt-20 lg:pb-20 relative z-10">
+        <div className="grid lg:grid-cols-2 gap-16 xl:gap-24 items-center">
+
+          {/* ── LEFT: Copy ── */}
+          <div className="flex flex-col">
             {/* Status badge */}
-            <motion.div variants={itemVariants} className="mb-6 lg:mb-8">
-              <span className="inline-flex items-center gap-3 text-xs md:text-sm font-mono tracking-widest text-[var(--text-secondary)] border border-[var(--border-subtle)] px-4 py-2.5 bg-[rgba(0,255,136,0.03)] rounded-md">
-                <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)] animate-pulse shadow-[0_0_8px_rgba(0,255,136,0.8)]" />
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.1, ease }}
+              className="mb-8"
+            >
+              <span className="inline-flex items-center gap-3 text-[11px] font-mono tracking-[0.18em] text-[var(--text-secondary)] border border-[var(--border-subtle)] px-4 py-2.5 bg-[var(--accent-glow-subtle)] rounded-full">
+                <span className="w-[7px] h-[7px] rounded-full bg-[var(--accent)] animate-glow-pulse" />
                 {personalInfo.status}
               </span>
             </motion.div>
 
-            {/* Name */}
-            <motion.div variants={itemVariants} className="mb-4">
-              <p className="font-display font-black text-sm md:text-base tracking-[0.35em] text-[var(--accent)] uppercase">
-                {personalInfo.name}
-              </p>
-            </motion.div>
+            {/* Role */}
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.2, ease }}
+              className="font-display font-semibold text-[13px] tracking-[0.28em] text-[var(--accent)] uppercase mb-5"
+            >
+              {personalInfo.name}
+            </motion.p>
 
             {/* Headline */}
-            <div className="mb-6 lg:mb-8">
-              <div className="flex flex-wrap gap-x-4 gap-y-2 lg:gap-y-3">
-                {headlineWords.map((word, i) => (
-                  <motion.span
-                    key={i}
-                    initial={{ opacity: 0, y: 32 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 + i * 0.06, duration: 0.6, ease }}
-                    className={`font-display font-black text-[clamp(3.5rem,5.5vw,6.5rem)] leading-[1.05] tracking-tight ${
-                      word === "DIGITAL" || word === "PRODUCTS,"
-                        ? "text-gradient-white"
-                        : "text-white"
-                    }`}
-                  >
-                    {word}
-                  </motion.span>
+            <div className="mb-7 overflow-hidden">
+              {"I BUILD DIGITAL\nPRODUCTS,\nNOT JUST\nPROJECTS."
+                .split("\n")
+                .map((line, lineIdx) => (
+                  <div key={lineIdx} className="overflow-hidden">
+                    <motion.div
+                      initial={{ y: "110%" }}
+                      animate={{ y: 0 }}
+                      transition={{
+                        duration: 0.75,
+                        delay: 0.32 + lineIdx * 0.09,
+                        ease,
+                      }}
+                      className="font-display font-black leading-[1.0] tracking-tight text-white"
+                      style={{ fontSize: "clamp(3rem, 5.5vw, 6.5rem)" }}
+                    >
+                      {lineIdx === 1 ? (
+                        <span className="text-gradient-white">{line}</span>
+                      ) : (
+                        line
+                      )}
+                    </motion.div>
+                  </div>
                 ))}
-              </div>
             </div>
 
-            {/* Subtext */}
+            {/* Sub headline */}
             <motion.p
-              variants={itemVariants}
-              className="text-[var(--text-secondary)] text-lg md:text-xl lg:text-[22px] leading-[1.6] max-w-[580px] mb-10"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.68, ease }}
+              className="text-[var(--text-secondary)] text-[16px] md:text-[18px] leading-[1.7] max-w-[500px] mb-10"
             >
               {personalInfo.subheadline}
             </motion.p>
 
             {/* CTAs */}
-            <motion.div variants={itemVariants} className="flex flex-col sm:flex-row gap-4 mb-12">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.78, ease }}
+              className="flex flex-wrap gap-3 mb-12"
+            >
               <button
-                onClick={() => document.querySelector("#work")?.scrollIntoView({ behavior: "smooth" })}
-                className="btn-primary group flex items-center justify-center !h-[54px] md:!h-[60px] !px-8 text-sm md:text-base font-semibold"
+                onClick={() =>
+                  document.querySelector("#work")?.scrollIntoView({ behavior: "smooth" })
+                }
+                className="btn-primary group gap-2 px-7 py-[14px] text-[11px]"
               >
                 View My Work
-                <ArrowRight size={18} className="ml-2 group-hover:translate-x-1.5 transition-transform" />
+                <ArrowRight
+                  size={15}
+                  className="group-hover:translate-x-1 transition-transform duration-200"
+                />
               </button>
-              <a 
-                href={`mailto:${personalInfo.email}`} 
-                className="btn-secondary group flex items-center justify-center gap-2 !h-[54px] md:!h-[60px] !px-8 text-sm md:text-base font-semibold"
+              <a
+                href={`mailto:${personalInfo.email}`}
+                className="btn-ghost group gap-2 px-7 py-[14px] text-[11px]"
               >
-                <Mail size={18} />
-                Let's Work Together
+                <Mail size={14} />
+                Let's Connect
               </a>
             </motion.div>
 
-            {/* Tech stack pills */}
-            <motion.div variants={itemVariants} className="flex flex-col gap-4">
-              <span className="text-xs font-mono tracking-[0.25em] text-[var(--text-muted)] uppercase">
+            {/* Tech stack */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.88, ease }}
+            >
+              <p className="text-[9px] font-mono tracking-[0.28em] text-[var(--text-muted)] uppercase mb-3">
                 Core Stack
-              </span>
-              <div className="flex flex-wrap gap-3">
+              </p>
+              <div className="flex flex-wrap gap-2">
                 {personalInfo.techStack.map((tech) => (
-                  <span key={tech} className="tech-pill !px-4 !py-2 text-xs md:text-sm">{tech}</span>
+                  <span key={tech} className="tech-pill">{tech}</span>
                 ))}
               </div>
             </motion.div>
-          </motion.div>
+          </div>
 
-          {/* RIGHT — Visual Showcase */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.4, ease }}
-            className="flex items-center justify-center w-full mt-10 lg:mt-0"
-          >
-            <HeroVisual />
-          </motion.div>
+          {/* ── RIGHT: Art ── */}
+          <div className="flex items-center justify-center w-full mt-12 lg:mt-0">
+            <HeroArt />
+          </div>
         </div>
       </div>
 
       {/* Scroll indicator */}
       <motion.div
-        style={{ opacity: indicatorOpacity }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 cursor-pointer z-20"
-        onClick={() => document.querySelector("#work")?.scrollIntoView({ behavior: "smooth" })}
+        style={{ opacity: indicatorOpacity, y: indicatorY }}
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-20 cursor-pointer"
+        onClick={() =>
+          document.querySelector("#work")?.scrollIntoView({ behavior: "smooth" })
+        }
       >
-        <span className="text-[10px] font-mono tracking-widest text-[var(--text-muted)] uppercase">Scroll</span>
+        <span className="text-[9px] font-mono tracking-[0.22em] text-[var(--text-muted)] uppercase">
+          Scroll
+        </span>
         <motion.div
-          animate={{ y: [0, 5, 0] }}
-          transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
+          animate={{ y: [0, 4, 0] }}
+          transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
         >
-          <ChevronDown size={18} className="text-[var(--text-muted)]" />
+          <ChevronDown size={16} className="text-[var(--text-muted)]" />
         </motion.div>
       </motion.div>
     </section>

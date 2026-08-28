@@ -3,48 +3,30 @@
 import { useEffect, useRef } from "react";
 
 export default function CursorGlow() {
-  const glowRef = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  const pos = useRef({ x: -1000, y: -1000 });
+  const raf = useRef<number>(0);
 
   useEffect(() => {
-    const glow = glowRef.current;
-    if (!glow) return;
-
-    let x = 0, y = 0;
-    let currentX = 0, currentY = 0;
-    let raf: number;
-
-    const lerp = (start: number, end: number, factor: number) =>
-      start + (end - start) * factor;
-
-    const handleMouseMove = (e: MouseEvent) => {
-      x = e.clientX;
-      y = e.clientY;
+    const move = (e: MouseEvent) => {
+      pos.current = { x: e.clientX, y: e.clientY };
     };
+    window.addEventListener("mousemove", move);
 
-    const animate = () => {
-      currentX = lerp(currentX, x, 0.08);
-      currentY = lerp(currentY, y, 0.08);
-      if (glow) {
-        glow.style.left = `${currentX}px`;
-        glow.style.top = `${currentY}px`;
+    const tick = () => {
+      if (ref.current) {
+        ref.current.style.left = `${pos.current.x}px`;
+        ref.current.style.top  = `${pos.current.y}px`;
       }
-      raf = requestAnimationFrame(animate);
+      raf.current = requestAnimationFrame(tick);
     };
-
-    window.addEventListener("mousemove", handleMouseMove, { passive: true });
-    raf = requestAnimationFrame(animate);
+    raf.current = requestAnimationFrame(tick);
 
     return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      cancelAnimationFrame(raf);
+      window.removeEventListener("mousemove", move);
+      cancelAnimationFrame(raf.current);
     };
   }, []);
 
-  return (
-    <div
-      ref={glowRef}
-      className="cursor-glow"
-      aria-hidden="true"
-    />
-  );
+  return <div ref={ref} className="cursor-glow" />;
 }

@@ -6,129 +6,159 @@ import { Menu, X } from "lucide-react";
 import { personalInfo } from "@/app/data/portfolio";
 
 const navLinks = [
-  { label: "Work", href: "#work" },
+  { label: "Work",       href: "#work" },
+  { label: "Skills",     href: "#skills" },
   { label: "Experience", href: "#experience" },
-  { label: "About", href: "#about" },
-  { label: "Lab", href: "#lab" },
-  { label: "Contact", href: "#contact" },
+  { label: "About",      href: "#about" },
+  { label: "Contact",    href: "#contact" },
 ];
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled,  setScrolled]  = useState(false);
+  const [menuOpen,  setMenuOpen]  = useState(false);
+  const [active,    setActive]    = useState("");
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 60);
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  /* lock body when mobile menu open */
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [menuOpen]);
 
   const handleNav = (href: string) => {
     setMenuOpen(false);
-    const el = document.querySelector(href);
-    el?.scrollIntoView({ behavior: "smooth" });
+    setActive(href);
+    setTimeout(() => {
+      document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+    }, 80);
   };
 
   return (
     <>
       <motion.header
-        initial={{ y: -100, opacity: 0 }}
+        initial={{ y: -80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
+        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
           scrolled
-            ? "border-b border-[var(--border-subtle)] bg-[rgba(8,8,8,0.88)] backdrop-blur-xl"
+            ? "border-b border-[var(--border-subtle)] bg-[rgba(5,5,5,0.9)] backdrop-blur-2xl"
             : "bg-transparent"
         }`}
       >
-        <div className="container-main h-16 flex items-center justify-between">
+        <div className="container-main h-[68px] flex items-center justify-between">
+
           {/* Logo */}
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="font-display font-bold text-sm tracking-[0.2em] text-white uppercase hover:text-[var(--accent)] transition-colors duration-300"
+            className="font-display font-bold text-[13px] tracking-[0.22em] text-white uppercase hover:text-[var(--accent)] transition-colors duration-300 select-none"
           >
-            {personalInfo.nameShort.toUpperCase()}
+            {personalInfo.nameShort}
           </button>
 
-          {/* Desktop Nav — centered */}
-          <nav className="hidden md:flex items-center gap-8 absolute left-1/2 -translate-x-1/2">
+          {/* Desktop Nav */}
+          <nav className="hidden md:flex items-center gap-1 absolute left-1/2 -translate-x-1/2">
             {navLinks.map((link) => (
               <button
                 key={link.href}
                 onClick={() => handleNav(link.href)}
-                className="text-[var(--text-secondary)] hover:text-white text-sm font-medium tracking-wide transition-colors duration-200 relative group"
+                className={`relative px-4 py-2 text-[13px] font-medium transition-colors duration-200 rounded-sm group ${
+                  active === link.href
+                    ? "text-white"
+                    : "text-[var(--text-secondary)] hover:text-white"
+                }`}
               >
                 {link.label}
-                <span className="absolute -bottom-0.5 left-0 w-0 h-px bg-[var(--accent)] group-hover:w-full transition-all duration-300" />
+                <span className={`absolute bottom-1 left-4 right-4 h-px bg-[var(--accent)] transition-transform duration-300 origin-left ${
+                  active === link.href ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+                }`} />
               </button>
             ))}
           </nav>
 
-          {/* Status + CTA */}
-          <div className="hidden md:flex items-center gap-4">
-            <span className="flex items-center gap-2 text-xs text-[var(--text-muted)] font-mono">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse shadow-[0_0_8px_rgba(0,255,136,0.8)]" />
+          {/* Right side */}
+          <div className="hidden md:flex items-center gap-5">
+            <span className="flex items-center gap-2 text-[11px] font-mono text-[var(--text-hint)] tracking-wide">
+              <span className="w-[6px] h-[6px] rounded-full bg-[var(--accent)] animate-glow-pulse" />
               Available
             </span>
             <button
               onClick={() => handleNav("#contact")}
-              className="btn-primary text-[11px] py-2.5 px-5"
+              className="btn-primary py-[10px] px-5 text-[10px]"
             >
               Let's Talk
             </button>
           </div>
 
-          {/* Mobile Menu Button */}
+          {/* Mobile hamburger */}
           <button
             onClick={() => setMenuOpen(!menuOpen)}
-            className="md:hidden text-white p-2 hover:text-[var(--accent)] transition-colors"
+            className="md:hidden relative w-9 h-9 flex items-center justify-center text-white hover:text-[var(--accent)] transition-colors"
             aria-label="Toggle menu"
           >
-            {menuOpen ? <X size={20} /> : <Menu size={20} />}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={menuOpen ? "x" : "m"}
+                initial={{ opacity: 0, rotate: -90 }}
+                animate={{ opacity: 1, rotate: 0 }}
+                exit={{ opacity: 0, rotate: 90 }}
+                transition={{ duration: 0.18 }}
+              >
+                {menuOpen ? <X size={20} /> : <Menu size={20} />}
+              </motion.span>
+            </AnimatePresence>
           </button>
         </div>
       </motion.header>
 
-      {/* Mobile Menu */}
+      {/* Mobile fullscreen menu */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-40 md:hidden"
-            style={{ background: "rgba(8,8,8,0.97)", backdropFilter: "blur(20px)" }}
+            transition={{ duration: 0.22 }}
+            className="fixed inset-0 z-40 md:hidden mobile-menu-overlay"
           >
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 30 }}
-              transition={{ duration: 0.3, delay: 0.1 }}
-              className="flex flex-col items-center justify-center h-full gap-10"
-            >
-              {navLinks.map((link, i) => (
-                <motion.button
-                  key={link.href}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1 + i * 0.07 }}
-                  onClick={() => handleNav(link.href)}
-                  className="font-display text-4xl font-bold text-white hover:text-[var(--accent)] transition-colors duration-200 tracking-tight"
-                >
-                  {link.label}
-                </motion.button>
-              ))}
+            <div className="flex flex-col h-full pt-[68px] pb-12 px-8">
+              {/* Links */}
+              <div className="flex flex-col justify-center flex-1 gap-2">
+                {navLinks.map((link, i) => (
+                  <motion.button
+                    key={link.href}
+                    initial={{ opacity: 0, x: -24 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -24 }}
+                    transition={{ delay: 0.05 + i * 0.06, duration: 0.3 }}
+                    onClick={() => handleNav(link.href)}
+                    className="group flex items-center gap-4 text-left py-4 border-b border-[var(--border-subtle)] last:border-b-0"
+                  >
+                    <span className="font-mono text-[10px] text-[var(--text-muted)] w-5">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="font-display font-bold text-3xl text-white group-hover:text-[var(--accent)] transition-colors duration-200">
+                      {link.label}
+                    </span>
+                  </motion.button>
+                ))}
+              </div>
+
+              {/* Bottom */}
               <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.5 }}
-                className="flex items-center gap-2 text-xs text-[var(--text-muted)] font-mono mt-4"
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 }}
+                className="flex items-center gap-2 text-[11px] font-mono text-[var(--text-muted)]"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse" />
+                <span className="w-[6px] h-[6px] rounded-full bg-[var(--accent)] animate-glow-pulse" />
                 Available for opportunities
               </motion.div>
-            </motion.div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

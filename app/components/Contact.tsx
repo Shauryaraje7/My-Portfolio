@@ -2,8 +2,10 @@
 
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
-import { Mail, ArrowRight } from "lucide-react";
+import { Mail, ArrowUpRight } from "lucide-react";
 import { personalInfo } from "@/app/data/portfolio";
+
+const ease = [0.16, 1, 0.3, 1] as const;
 
 function GithubIcon({ size = 15 }: { size?: number }) {
   return (
@@ -23,138 +25,162 @@ function LinkedinIcon({ size = 15 }: { size?: number }) {
 
 export default function Contact() {
   const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
+  const inView = useInView(ref, { once: true, margin: "-80px" });
 
   return (
     <section
       id="contact"
-      className="relative flex flex-col justify-between pt-24 overflow-hidden"
-      style={{ minHeight: "85vh" }}
+      className="relative overflow-hidden"
+      style={{ minHeight: "90vh", display: "flex", flexDirection: "column" }}
     >
-      {/* Background */}
+      {/* Background layers */}
       <div className="absolute inset-0 grid-bg pointer-events-none" />
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "radial-gradient(ellipse 80% 60% at 50% 100%, rgba(0,255,136,0.06) 0%, transparent 60%)",
+            "radial-gradient(ellipse 80% 60% at 50% 90%, rgba(0,255,136,0.07) 0%, transparent 60%)",
         }}
       />
+      <div className="absolute top-0 inset-x-0 h-24 bg-gradient-to-b from-[var(--bg-primary)] to-transparent pointer-events-none" />
 
-      <div className="container-main my-auto py-16 relative z-10">
+      {/* ── Centred content — flex-1 + flex centering ── */}
+      <div
+        style={{
+          flex: 1,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "96px 24px",
+          position: "relative",
+          zIndex: 10,
+        }}
+      >
         <motion.div
           ref={ref}
           initial={{ opacity: 0 }}
           animate={inView ? { opacity: 1 } : {}}
-          transition={{ duration: 0.6 }}
-          className="max-w-3xl mx-auto text-center"
+          transition={{ duration: 0.6, ease }}
+          style={{ width: "100%", maxWidth: "760px", textAlign: "center" }}
         >
-          {/* Label */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ delay: 0.1 }}
-            className="flex items-center justify-center gap-4 mb-6"
-          >
-            <span className="h-px w-6 bg-[var(--accent)]" />
-            <span className="text-[10px] font-mono tracking-widest text-[var(--accent)] uppercase">
-              Let's Connect
-            </span>
-            <span className="h-px w-6 bg-[var(--accent)]" />
-          </motion.div>
+          <div>
 
-          {/* Heading */}
-          <motion.h2
-            initial={{ opacity: 0, y: 32 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ delay: 0.2, duration: 0.7, ease: "easeOut" }}
-            className="font-display font-black text-[clamp(2.2rem,5vw,4.5rem)] text-white tracking-tight leading-[1.05] mb-6"
-          >
-            HAVE SOMETHING
-            <br />
-            <span className="text-gradient">TO BUILD?</span>
-          </motion.h2>
+            {/* Label */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={inView ? { opacity: 1, y: 0 } : {}}
+              transition={{ delay: 0.1, ease }}
+              style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "16px", marginBottom: "28px" }}
+            >
+              <span className="h-px w-8 bg-[var(--accent)]" />
+              <span className="text-[10px] font-mono tracking-[0.24em] text-[var(--accent)] uppercase">
+                Let&apos;s Connect
+              </span>
+              <span className="h-px w-8 bg-[var(--accent)]" />
+            </motion.div>
 
-          {/* Subtext */}
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ delay: 0.35, duration: 0.6 }}
-            className="text-[var(--text-secondary)] text-base md:text-lg mb-10 leading-relaxed max-w-xl mx-auto"
-          >
-            Let's turn the idea into something people can actually use.
-          </motion.p>
+            {/* Headline */}
+            <div className="overflow-hidden mb-7">
+              {["HAVE SOMETHING", "TO BUILD?"].map((line, i) => (
+                <div key={i} className="overflow-hidden">
+                  <motion.div
+                    initial={{ y: "105%" }}
+                    animate={inView ? { y: 0 } : {}}
+                    transition={{ delay: 0.18 + i * 0.1, duration: 0.75, ease }}
+                    className={`font-display font-black leading-[1.0] tracking-tight ${
+                      i === 1 ? "text-gradient" : "text-white"
+                    }`}
+                    style={{ fontSize: "clamp(2.5rem, 6vw, 5rem)" }}
+                  >
+                    {line}
+                  </motion.div>
+                </div>
+              ))}
+            </div>
 
-          {/* Buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ delay: 0.5 }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-3.5"
-          >
-            <a
+            {/* Sub */}
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={inView ? { opacity: 1, y: 0 } : {}}
+              transition={{ delay: 0.42, ease }}
+              style={{ color: "var(--text-secondary)", fontSize: "clamp(15px,2vw,17px)", lineHeight: 1.7, marginBottom: "48px", maxWidth: "480px", marginLeft: "auto", marginRight: "auto" }}
+            >
+              Let&apos;s turn your idea into something people can actually use.
+              Open to full-time roles, freelance, and interesting projects.
+            </motion.p>
+
+            {/* CTAs */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={inView ? { opacity: 1, y: 0 } : {}}
+              transition={{ delay: 0.56, ease }}
+              style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: "12px", marginBottom: "48px" }}
+            >
+              <a
+                href={`mailto:${personalInfo.email}`}
+                className="btn-primary gap-2.5 px-8 py-[14px] text-[11px] w-full sm:w-auto justify-center"
+              >
+                <Mail size={14} />
+                Email Me
+                <ArrowUpRight size={13} />
+              </a>
+              <a
+                href={personalInfo.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-ghost gap-2.5 px-8 py-[14px] text-[11px] w-full sm:w-auto justify-center"
+              >
+                <LinkedinIcon size={13} />
+                LinkedIn
+              </a>
+              <a
+                href={personalInfo.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-ghost gap-2.5 px-8 py-[14px] text-[11px] w-full sm:w-auto justify-center"
+              >
+                <GithubIcon size={13} />
+                GitHub
+              </a>
+            </motion.div>
+
+            {/* Email display */}
+            <motion.a
+              initial={{ opacity: 0 }}
+              animate={inView ? { opacity: 1 } : {}}
+              transition={{ delay: 0.7 }}
               href={`mailto:${personalInfo.email}`}
-              className="btn-primary group text-xs font-mono tracking-wider uppercase w-full sm:w-auto justify-center"
-            >
-              <Mail size={14} />
-              Email Me
-              <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
-            </a>
-            <a
-              href={personalInfo.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-secondary text-xs font-mono tracking-wider uppercase w-full sm:w-auto justify-center"
-            >
-              <LinkedinIcon size={14} />
-              LinkedIn
-            </a>
-            <a
-              href={personalInfo.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-secondary text-xs font-mono tracking-wider uppercase w-full sm:w-auto justify-center"
-            >
-              <GithubIcon size={14} />
-              GitHub
-            </a>
-          </motion.div>
-
-          {/* Email Text Display */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={inView ? { opacity: 1 } : {}}
-            transition={{ delay: 0.65 }}
-            className="mt-10"
-          >
-            <a
-              href={`mailto:${personalInfo.email}`}
-              className="font-mono text-xs md:text-sm text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors duration-300"
+              className="font-mono text-[11px] md:text-[13px] text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors duration-300"
             >
               {personalInfo.email}
-            </a>
-          </motion.div>
+            </motion.a>
+          </div>
         </motion.div>
       </div>
 
-      {/* Footer */}
-      <footer className="relative z-10 border-t border-[var(--border-subtle)] py-8 bg-[var(--bg-secondary)]">
+      {/* Footer — pushed to bottom naturally */}
+      <footer
+        className="relative border-t border-[var(--border-subtle)] bg-[rgba(8,8,8,0.7)]"
+        style={{ zIndex: 10, backdropFilter: "blur(8px)", padding: "28px 0" }}
+      >
         <div className="container-main flex flex-col md:flex-row items-center justify-between gap-4">
           <div>
-            <div className="font-display font-bold text-sm text-white tracking-wider mb-0.5">
+            <div className="font-display font-bold text-[12px] text-white tracking-[0.18em] mb-0.5">
               {personalInfo.name.toUpperCase()}
             </div>
-            <div className="text-[11px] font-mono text-[var(--text-muted)]">
+            <div className="text-[10px] font-mono text-[var(--text-muted)]">
               {personalInfo.role}
             </div>
           </div>
-          <div className="flex flex-wrap justify-center gap-3">
+
+          <div className="flex flex-wrap justify-center gap-x-4 gap-y-1">
             {personalInfo.techStack.map((tech) => (
-              <span key={tech} className="text-[10px] font-mono text-[var(--text-muted)]">
+              <span key={tech} className="text-[9px] font-mono text-[var(--text-muted)]">
                 {tech}
               </span>
             ))}
           </div>
+
           <div className="text-[10px] font-mono text-[var(--text-muted)]">
             © {new Date().getFullYear()} {personalInfo.nameShort}
           </div>

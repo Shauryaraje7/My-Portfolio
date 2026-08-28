@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import CursorGlow from "./components/CursorGlow";
 import Navbar from "./components/Navbar";
@@ -14,44 +14,49 @@ import Lab from "./components/Lab";
 import Building from "./components/Building";
 import Contact from "./components/Contact";
 
+/* ── Page Loader ── */
 function PageLoader({ onComplete }: { onComplete: () => void }) {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
-    const intervals = [
-      setTimeout(() => setProgress(30), 100),
-      setTimeout(() => setProgress(60), 300),
-      setTimeout(() => setProgress(85), 600),
-      setTimeout(() => setProgress(100), 900),
-      setTimeout(() => onComplete(), 1200),
+    const timers = [
+      setTimeout(() => setProgress(25),  80),
+      setTimeout(() => setProgress(55),  280),
+      setTimeout(() => setProgress(80),  520),
+      setTimeout(() => setProgress(100), 800),
+      setTimeout(() => onComplete(),     1050),
     ];
-    return () => intervals.forEach(clearTimeout);
+    return () => timers.forEach(clearTimeout);
   }, [onComplete]);
 
   return (
     <motion.div
-      className="fixed inset-0 z-[9999] flex flex-col items-center justify-center"
-      style={{ background: "var(--bg-primary)" }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+      className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[var(--bg-primary)]"
+      exit={{ opacity: 0, scale: 0.98 }}
+      transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
     >
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
         className="flex flex-col items-center gap-6"
       >
-        <div className="font-display font-black text-2xl tracking-widest text-white uppercase">
+        {/* Wordmark */}
+        <div className="font-display font-black text-[13px] tracking-[0.35em] text-white uppercase select-none">
           Shauryaraje
         </div>
-        <div className="w-48 h-px bg-[var(--border-subtle)] relative overflow-hidden">
+
+        {/* Progress bar */}
+        <div className="relative w-40 h-px bg-[var(--border-subtle)] overflow-hidden rounded-full">
           <motion.div
-            className="absolute inset-y-0 left-0"
-            style={{ background: "var(--accent)", width: `${progress}%` }}
+            className="absolute inset-y-0 left-0 rounded-full"
+            style={{ background: "var(--accent)" }}
             animate={{ width: `${progress}%` }}
-            transition={{ duration: 0.3, ease: "easeOut" }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
           />
         </div>
-        <span className="font-mono text-[10px] tracking-widest text-[var(--text-muted)]">
+
+        <span className="font-mono text-[9px] tracking-[0.22em] text-[var(--text-muted)] tabular-nums">
           {progress}%
         </span>
       </motion.div>
@@ -59,29 +64,47 @@ function PageLoader({ onComplete }: { onComplete: () => void }) {
   );
 }
 
+/* Thin section divider */
+function Divider() {
+  return (
+    <div className="container-main">
+      <div
+        className="h-px"
+        style={{
+          background:
+            "linear-gradient(90deg, transparent, var(--border-subtle) 30%, var(--border-subtle) 70%, transparent)",
+        }}
+      />
+    </div>
+  );
+}
+
+/* ── Page ── */
 export default function Home() {
   const [loading, setLoading] = useState(true);
+  const finish = useCallback(() => setLoading(false), []);
 
   return (
     <>
       <AnimatePresence mode="wait">
-        {loading && (
-          <PageLoader key="loader" onComplete={() => setLoading(false)} />
-        )}
+        {loading && <PageLoader key="loader" onComplete={finish} />}
       </AnimatePresence>
 
       {!loading && (
         <>
-          {/* Cursor glow - desktop only */}
+          {/* Cursor glow — desktop only */}
           <div className="hidden md:block">
             <CursorGlow />
           </div>
 
           <main className="min-h-screen bg-[var(--bg-primary)] relative">
-            {/* Global ambient top glow */}
+            {/* Global top accent line */}
             <div
               className="fixed top-0 left-0 right-0 h-px pointer-events-none z-50"
-              style={{ background: "linear-gradient(90deg, transparent, rgba(0,255,136,0.3), transparent)" }}
+              style={{
+                background:
+                  "linear-gradient(90deg, transparent, rgba(0,255,136,0.35), transparent)",
+              }}
             />
 
             <Navbar />
@@ -89,53 +112,23 @@ export default function Home() {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 0.6 }}
+              transition={{ duration: 0.5 }}
             >
               <Hero />
-
-              {/* Section divider */}
-              <div className="h-px container-main">
-                <div className="h-px" style={{ background: "linear-gradient(90deg, transparent, var(--border-subtle), transparent)" }} />
-              </div>
-
+              <Divider />
               <SelectedWork />
-
-              <div className="h-px container-main">
-                <div className="h-px" style={{ background: "linear-gradient(90deg, transparent, var(--border-subtle), transparent)" }} />
-              </div>
-
+              <Divider />
               <Skills />
-
-              <div className="h-px container-main">
-                <div className="h-px" style={{ background: "linear-gradient(90deg, transparent, var(--border-subtle), transparent)" }} />
-              </div>
-
+              <Divider />
               <Experience />
-
-              <div className="h-px container-main">
-                <div className="h-px" style={{ background: "linear-gradient(90deg, transparent, var(--border-subtle), transparent)" }} />
-              </div>
-
+              <Divider />
               <Process />
-
-              <div className="h-px container-main">
-                <div className="h-px" style={{ background: "linear-gradient(90deg, transparent, var(--border-subtle), transparent)" }} />
-              </div>
-
+              <Divider />
               <About />
-
-              <div className="h-px container-main">
-                <div className="h-px" style={{ background: "linear-gradient(90deg, transparent, var(--border-subtle), transparent)" }} />
-              </div>
-
+              <Divider />
               <Lab />
-
-              <div className="h-px container-main">
-                <div className="h-px" style={{ background: "linear-gradient(90deg, transparent, var(--border-subtle), transparent)" }} />
-              </div>
-
+              <Divider />
               <Building />
-
               <Contact />
             </motion.div>
           </main>

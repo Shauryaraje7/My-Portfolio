@@ -193,11 +193,11 @@ export const experience = [
   },
   {
     id: "02",
-    company: "SmartFlows",
+    company: "One Aim IT Solutions",
     role: "Software Developer",
     period: "Jul 2025 — Nov 2025",
     description:
-      "Worked as a Software Developer building and improving application features, working with modern web technologies, APIs, databases and software development workflows.",
+      "Worked as a Software Developer at One Aim IT Solutions building and improving application features, working with modern web technologies, APIs, databases and software development workflows.",
     highlights: ["Web Development", "APIs", "Database"],
     current: false,
   },

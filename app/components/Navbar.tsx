@@ -19,7 +19,10 @@ export default function Navbar() {
   const [active,    setActive]    = useState("");
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => {
+      // Reveal navbar once portal is opening / scroll past initial threshold
+      setScrolled(window.scrollY > 280);
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -33,29 +36,39 @@ export default function Navbar() {
   const handleNav = (href: string) => {
     setMenuOpen(false);
     setActive(href);
-    setTimeout(() => {
-      document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
-    }, 80);
+    if (window.__lenis) {
+      window.__lenis.scrollTo(href, { duration: 1.2 });
+    } else {
+      setTimeout(() => {
+        document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+      }, 50);
+    }
   };
 
   return (
     <>
       <motion.header
         initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          scrolled
-            ? "border-b border-[var(--border-subtle)] bg-[rgba(5,5,5,0.9)] backdrop-blur-2xl"
-            : "bg-transparent"
-        }`}
+        animate={{
+          y: scrolled ? 0 : -80,
+          opacity: scrolled ? 1 : 0,
+        }}
+        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+        style={{ pointerEvents: scrolled ? "auto" : "none" }}
+        className={`fixed top-0 left-0 right-0 z-50 border-b border-[var(--border-subtle)] bg-[rgba(5,5,5,0.92)] backdrop-blur-2xl`}
       >
         <div className="container-main h-[68px] flex items-center justify-between">
 
           {/* Logo */}
           <button
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="font-display font-bold text-[13px] tracking-[0.22em] text-white uppercase hover:text-[var(--accent)] transition-colors duration-300 select-none"
+            onClick={() => {
+              if (window.__lenis) {
+                window.__lenis.scrollTo(0, { duration: 1.2 });
+              } else {
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }
+            }}
+            className="font-display font-bold text-[13px] tracking-[0.22em] text-white uppercase hover:text-[var(--accent)] transition-colors duration-300 select-none cursor-pointer"
           >
             {personalInfo.nameShort}
           </button>

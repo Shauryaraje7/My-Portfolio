@@ -1,8 +1,11 @@
 "use client";
 
 import { useRef, useState, useEffect } from "react";
-import { motion, useInView, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import {
   ArrowUpRight,
   Smartphone,
@@ -13,7 +16,9 @@ import {
   X,
   Sparkles,
   Layers,
-  CheckCircle2
+  CheckCircle2,
+  ArrowRight,
+  ChevronDown
 } from "lucide-react";
 import { projects } from "@/app/data/portfolio";
 
@@ -32,7 +37,6 @@ function ProjectModal({
   const [activeImgIndex, setActiveImgIndex] = useState(0);
   const images = project.images || [];
 
-  // Lock body scroll when modal open
   useEffect(() => {
     document.body.style.overflow = "hidden";
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -45,9 +49,10 @@ function ProjectModal({
     };
   }, [onClose]);
 
-  const isMobileApp = (project.mockupType as string) === "chalkmore-app" || (project.mockupType as string) === "agroconnect";
+  const isMobileApp =
+    (project.mockupType as string) === "chalkmore-app" ||
+    (project.mockupType as string) === "agroconnect";
 
-  // Auto-play slideshow timer (every 4 seconds)
   useEffect(() => {
     if (images.length <= 1) return;
     const interval = setInterval(() => {
@@ -61,81 +66,76 @@ function ProjectModal({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.25 }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-10 bg-black/80 backdrop-blur-xl overflow-y-auto"
+      transition={{ duration: 0.2 }}
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 md:p-6 bg-black/85 backdrop-blur-md"
       onClick={onClose}
     >
       <motion.div
-        initial={{ opacity: 0, scale: 0.94, y: 20 }}
+        initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.94, y: 20 }}
-        transition={{ duration: 0.35, ease }}
-        className="relative w-full max-w-5xl rounded-3xl border border-white/10 bg-[#0a0c10] text-white shadow-2xl overflow-hidden my-auto"
+        exit={{ opacity: 0, scale: 0.95, y: 15 }}
+        transition={{ duration: 0.3, ease }}
+        className="relative w-full max-w-5xl max-h-[92vh] overflow-hidden rounded-2xl bg-[#090b0e] border border-white/10 shadow-2xl flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Header Bar */}
-        <div
-          className="flex items-center justify-between border-b border-white/10 bg-black/40 backdrop-blur-md"
-          style={{ padding: "16px 28px" }}
-        >
+        {/* Header Bar */}
+        <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#06080b]">
           <div className="flex items-center gap-3">
             <span
               className="w-2.5 h-2.5 rounded-full animate-pulse"
               style={{ backgroundColor: project.accentColor }}
             />
-            <span className="font-mono text-xs text-white/60 tracking-wider uppercase">
-              {project.id} — {project.category}
+            <span className="font-mono text-xs text-white/50 uppercase tracking-widest">
+              {project.category}
+            </span>
+            <span className="text-white/20">/</span>
+            <span className="font-mono text-xs text-white font-medium">
+              {project.shortTitle}
             </span>
           </div>
 
           <button
             onClick={onClose}
-            className="p-2 rounded-full bg-white/5 hover:bg-white/15 text-white/70 hover:text-white transition-all border border-white/10"
-            aria-label="Close modal"
-            style={{ padding: "8px" }}
+            className="p-1.5 rounded-lg text-white/40 hover:text-white hover:bg-white/10 transition-colors"
           >
             <X size={18} />
           </button>
         </div>
 
-        {/* Modal Main Grid */}
-        <div className="grid lg:grid-cols-12 gap-0 min-h-[540px]">
-          {/* Left: Image Showcase & Sneak Peek */}
-          <div
-            className="lg:col-span-7 bg-[#050608] flex flex-col justify-between relative border-b lg:border-b-0 lg:border-r border-white/10"
-            style={{ padding: "28px" }}
-          >
-            {/* Main Active Image Display */}
-            <div className="relative w-full aspect-[16/10] rounded-2xl overflow-hidden border border-white/10 bg-black/90 flex items-center justify-center">
+        {/* Modal Body */}
+        <div className="overflow-y-auto flex-1 grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-white/10">
+          {/* Left: Images */}
+          <div className="lg:col-span-7 p-6 flex flex-col justify-between bg-[#040507]">
+            <div className="relative w-full aspect-[16/10] rounded-xl overflow-hidden bg-black/60 border border-white/10 flex items-center justify-center">
               {images.length > 0 ? (
                 <div className="relative w-full h-full">
                   {images.map((img, idx) => (
                     <div
                       key={img}
-                      className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
-                        idx === activeImgIndex ? "opacity-100 z-10" : "opacity-0 z-0"
+                      className={`absolute inset-0 transition-opacity duration-500 flex items-center justify-center p-3 ${
+                        idx === activeImgIndex ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
                       }`}
                     >
                       {isMobileApp ? (
-                        <div className="w-full h-full flex items-center justify-center bg-[#080a0f]" style={{ padding: "16px" }}>
-                          <div className="relative h-full aspect-[9/18] rounded-[22px] border-[3px] border-[#222838] overflow-hidden shadow-2xl bg-black">
-                            <Image
-                              src={img}
-                              alt={`${project.title} sneak peek ${idx + 1}`}
-                              fill
-                              className="object-contain"
-                              priority={idx === 0}
-                            />
-                          </div>
+                        <div className="relative h-full aspect-[9/19] rounded-2xl overflow-hidden border border-white/20 shadow-xl">
+                          <Image
+                            src={img}
+                            alt={`${project.title} screenshot ${idx + 1}`}
+                            fill
+                            className="object-contain"
+                            priority={idx === 0}
+                          />
                         </div>
                       ) : (
-                        <Image
-                          src={img}
-                          alt={`${project.title} sneak peek ${idx + 1}`}
-                          fill
-                          className="object-contain bg-black/50"
-                          priority={idx === 0}
-                        />
+                        <div className="relative w-full h-full rounded-lg overflow-hidden border border-white/10">
+                          <Image
+                            src={img}
+                            alt={`${project.title} screenshot ${idx + 1}`}
+                            fill
+                            className="object-contain object-center"
+                            priority={idx === 0}
+                          />
+                        </div>
                       )}
                     </div>
                   ))}
@@ -147,17 +147,20 @@ function ProjectModal({
                 </div>
               )}
 
-              {/* Image Navigation Overlays */}
               {images.length > 1 && (
                 <>
                   <button
-                    onClick={() => setActiveImgIndex((prev) => (prev - 1 + images.length) % images.length)}
+                    onClick={() =>
+                      setActiveImgIndex((prev) => (prev - 1 + images.length) % images.length)
+                    }
                     className="absolute left-3 z-20 p-2.5 rounded-full bg-black/70 backdrop-blur-md border border-white/20 text-white/80 hover:text-white hover:bg-black/90 transition-all"
                   >
                     <ChevronLeft size={18} />
                   </button>
                   <button
-                    onClick={() => setActiveImgIndex((prev) => (prev + 1) % images.length)}
+                    onClick={() =>
+                      setActiveImgIndex((prev) => (prev + 1) % images.length)
+                    }
                     className="absolute right-3 z-20 p-2.5 rounded-full bg-black/70 backdrop-blur-md border border-white/20 text-white/80 hover:text-white hover:bg-black/90 transition-all"
                   >
                     <ChevronRight size={18} />
@@ -166,16 +169,12 @@ function ProjectModal({
               )}
             </div>
 
-            {/* Sneak Peek Thumbnail Grid (Instant / Seamless Click & Auto-Next Indicator) */}
             {images.length > 1 && (
               <div className="mt-5">
                 <div className="flex items-center justify-between mb-2.5">
                   <span className="text-[10px] font-mono text-white/50 uppercase tracking-widest flex items-center gap-1.5">
                     <Sparkles size={12} style={{ color: project.accentColor }} />
-                    Sneak Peek Views (Auto-Playing)
-                  </span>
-                  <span className="text-[10px] font-mono text-white/40 font-semibold">
-                    {activeImgIndex + 1} / {images.length}
+                    Gallery ({activeImgIndex + 1} of {images.length})
                   </span>
                 </div>
 
@@ -203,11 +202,8 @@ function ProjectModal({
             )}
           </div>
 
-          {/* Right: Project Details & Tech Info */}
-          <div
-            className="lg:col-span-5 flex flex-col justify-between space-y-5 bg-[#0a0c10]"
-            style={{ padding: "32px" }}
-          >
+          {/* Right: Info */}
+          <div className="lg:col-span-5 flex flex-col justify-between space-y-5 bg-[#0a0c10] p-6 lg:p-8">
             <div className="space-y-5">
               <div>
                 <h2 className="font-display text-2xl font-bold text-white mb-2 leading-tight">
@@ -219,7 +215,7 @@ function ProjectModal({
                     style={{
                       color: project.accentColor,
                       backgroundColor: `${project.accentColor}15`,
-                      border: `1px solid ${project.accentColor}35`
+                      border: `1px solid ${project.accentColor}35`,
                     }}
                   >
                     {project.category}
@@ -239,12 +235,15 @@ function ProjectModal({
               {project.highlights && project.highlights.length > 0 && (
                 <div>
                   <h4 className="text-xs font-mono text-white/40 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                    <Sparkles size={13} style={{ color: project.accentColor }} /> Key Platform Features
+                    <Sparkles size={13} style={{ color: project.accentColor }} /> Key Highlights
                   </h4>
                   <ul className="space-y-1.5">
                     {project.highlights.map((h: string) => (
                       <li key={h} className="text-xs text-white/75 flex items-start gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0" style={{ backgroundColor: project.accentColor }} />
+                        <span
+                          className="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0"
+                          style={{ backgroundColor: project.accentColor }}
+                        />
                         <span>{h}</span>
                       </li>
                     ))}
@@ -254,7 +253,7 @@ function ProjectModal({
 
               <div>
                 <h4 className="text-xs font-mono text-white/40 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
-                  <CheckCircle2 size={13} /> Architecture &amp; Tech Stack
+                  <CheckCircle2 size={13} /> Tech Stack
                 </h4>
                 <div className="flex flex-wrap gap-1.5">
                   {project.tags.map((tag) => (
@@ -269,7 +268,6 @@ function ProjectModal({
               </div>
             </div>
 
-            {/* Bottom Actions */}
             <div className="pt-6 border-t border-white/10 flex items-center gap-3">
               {project.url && project.url !== "#" ? (
                 <a
@@ -277,7 +275,11 @@ function ProjectModal({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex-1 btn-primary justify-center text-xs gap-2 font-mono"
-                  style={{ backgroundColor: project.accentColor, color: "#000", padding: "14px 20px" }}
+                  style={{
+                    backgroundColor: project.accentColor,
+                    color: "#000",
+                    padding: "14px 20px",
+                  }}
                 >
                   Visit Live Site
                   <ExternalLink size={14} />
@@ -298,11 +300,13 @@ function ProjectModal({
   );
 }
 
-/* ── Card Visual Component with Smooth Fade ── */
-function CardImageVisual({
+/* ── Panel Image Visual ── */
+function PanelVisual({
   project,
+  onOpenModal,
 }: {
   project: ProjectType;
+  onOpenModal: () => void;
 }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const images = project.images || [];
@@ -311,239 +315,410 @@ function CardImageVisual({
     if (images.length <= 1) return;
     const interval = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % images.length);
-    }, 4000);
+    }, 4500);
     return () => clearInterval(interval);
   }, [images]);
 
-  if (images.length === 0) {
-    return (
-      <div className="w-full h-full bg-[#050a07] relative overflow-hidden select-none flex items-center justify-center">
-        <div className="absolute inset-0 pointer-events-none"
-          style={{ background: `radial-gradient(circle at 50% 50%, ${project.accentColor}1a 0%, transparent 60%)` }} />
-        <div className="flex flex-col items-center gap-2 relative z-10">
-          <Smartphone size={24} style={{ color: project.accentColor }} />
-          <span className="text-xs font-mono text-white/50">{project.shortTitle}</span>
-        </div>
-      </div>
-    );
-  }
-
-  const isMobileApp = (project.mockupType as string) === "chalkmore-app" || (project.mockupType as string) === "agroconnect";
+  const isMobile =
+    (project.mockupType as string) === "chalkmore-app" ||
+    (project.mockupType as string) === "agroconnect";
 
   return (
-    <div className="w-full h-full bg-[#06080b] relative overflow-hidden group/visual select-none">
-      {/* Background Glow */}
+    <div
+      onClick={onOpenModal}
+      className="group/visual relative w-full aspect-[16/10] md:aspect-[16/9] lg:aspect-[16/10] rounded-2xl overflow-hidden bg-[#06080b] border border-white/10 hover:border-white/25 transition-all duration-500 shadow-2xl cursor-pointer select-none"
+    >
+      {/* Background Accent Glow */}
       <div
-        className="absolute inset-0 pointer-events-none z-10 transition-opacity duration-500 opacity-50 group-hover/visual:opacity-100"
-        style={{ background: `radial-gradient(circle at 50% 30%, ${project.accentColor}22 0%, transparent 70%)` }}
+        className="absolute inset-0 pointer-events-none z-10 transition-opacity duration-700 opacity-40 group-hover/visual:opacity-80"
+        style={{
+          background: `radial-gradient(circle at 50% 30%, ${project.accentColor}25 0%, transparent 70%)`,
+        }}
       />
 
-      {/* Stacked Images for Zero-Black Screen Transitions */}
-      <div className="w-full h-full relative bg-[#040507]">
-        {images.map((img, idx) => (
-          <div
-            key={img}
-            className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
-              idx === currentIndex ? "opacity-100 z-10" : "opacity-0 z-0"
-            }`}
-          >
-            {isMobileApp ? (
-              <div className="w-full h-full flex items-center justify-center bg-[#07090e] p-3">
-                <div className="relative h-[90%] aspect-[9/18] rounded-[18px] border-[2px] border-[#1e2330] overflow-hidden shadow-2xl bg-black">
+      {/* Images */}
+      {images.length > 0 ? (
+        <div className="relative w-full h-full bg-[#030406] flex items-center justify-center p-4 md:p-6">
+          {images.map((img, idx) => (
+            <div
+              key={img}
+              className={`absolute inset-0 p-3 md:p-5 transition-opacity duration-700 ease-in-out flex items-center justify-center ${
+                idx === currentIndex ? "opacity-100 z-10 scale-100" : "opacity-0 z-0 scale-95 pointer-events-none"
+              }`}
+            >
+              {isMobile ? (
+                <div className="relative h-full aspect-[9/19] rounded-2xl overflow-hidden border border-white/20 shadow-2xl">
                   <Image
                     src={img}
-                    alt={`${project.title} screenshot ${idx + 1}`}
+                    alt={`${project.title} preview`}
                     fill
-                    className="object-cover object-top"
-                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-contain"
+                    priority={idx === 0}
                   />
                 </div>
-              </div>
-            ) : (
-              <Image
-                src={img}
-                alt={`${project.title} screenshot ${idx + 1}`}
-                fill
-                className="object-cover object-top filter brightness-[0.92] group-hover/visual:brightness-100 group-hover/visual:scale-105 transition-all duration-700"
-                sizes="(max-width: 768px) 100vw, 33vw"
-              />
-            )}
-          </div>
-        ))}
-      </div>
-
-      {/* Dots Indicator */}
-      {images.length > 1 && (
-        <div className="absolute bottom-3 left-4 z-20 flex items-center gap-1 bg-black/60 backdrop-blur-md px-2 py-1 rounded-full border border-white/10">
-          {images.map((_, idx) => (
-            <span
-              key={idx}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                idx === currentIndex ? "w-4" : "w-1.5 bg-white/30"
-              }`}
-              style={{ backgroundColor: idx === currentIndex ? project.accentColor : undefined }}
-            />
+              ) : (
+                <div className="relative w-full h-full rounded-xl overflow-hidden border border-white/10 shadow-2xl">
+                  <Image
+                    src={img}
+                    alt={`${project.title} preview`}
+                    fill
+                    className="object-cover object-top"
+                    priority={idx === 0}
+                  />
+                </div>
+              )}
+            </div>
           ))}
         </div>
+      ) : (
+        <div className="w-full h-full flex flex-col items-center justify-center gap-3">
+          <Smartphone size={36} style={{ color: project.accentColor }} />
+          <span className="font-mono text-sm text-white/50">{project.shortTitle}</span>
+        </div>
       )}
+
+      {/* Floating Click badge */}
+      <div className="absolute bottom-4 right-4 z-20 flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-white/15 text-[11px] font-mono text-white/80 group-hover/visual:text-white group-hover/visual:border-[var(--accent)] transition-all">
+        <Sparkles size={12} style={{ color: project.accentColor }} />
+        <span>Click for Gallery</span>
+      </div>
     </div>
   );
 }
 
-/* ── Project Card Component ── */
-function ProjectCard({
-  project,
-  index,
-  featured,
-  onOpenModal
-}: {
-  project: ProjectType;
-  index: number;
-  featured?: boolean;
-  onOpenModal: (p: ProjectType) => void;
-}) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
-
-  return (
-    <motion.article
-      ref={ref}
-      initial={{ opacity: 0, y: 40 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.65, delay: index * 0.09, ease }}
-      onClick={() => onOpenModal(project)}
-      className="group relative flex flex-col h-full rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[rgba(0,255,136,0.28)] transition-all duration-300 hover:shadow-[0_24px_64px_rgba(0,0,0,0.65)] cursor-pointer min-h-0"
-    >
-      {/* Visual Image Header */}
-      <div
-        className="relative overflow-hidden flex-shrink-0"
-        style={{ height: featured ? "320px" : "240px" }}
-      >
-        <CardImageVisual project={project} />
-
-        {/* Category Badges */}
-        <div className="absolute top-4 left-4 z-20 pointer-events-none">
-          {project.featured ? (
-            <span className="inline-flex items-center gap-1.5 text-[9px] font-mono font-bold tracking-widest text-black bg-[var(--accent)] px-3 py-1 rounded-full uppercase">
-              <span className="w-1.5 h-1.5 rounded-full bg-black animate-pulse" />
-              Featured
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 text-[9px] font-mono font-bold tracking-widest text-white bg-black/70 backdrop-blur-md border border-white/15 px-3 py-1 rounded-full uppercase">
-              <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: project.accentColor }} />
-              {project.category}
-            </span>
-          )}
-        </div>
-
-        {/* Sneak Peek Hint Badge */}
-        <div className="absolute top-4 right-4 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-          <span className="inline-flex items-center gap-1 text-[9px] font-mono font-bold text-white bg-black/80 backdrop-blur-md border border-white/20 px-2.5 py-1 rounded-full">
-            <Sparkles size={10} style={{ color: project.accentColor }} />
-            View Details
-          </span>
-        </div>
-
-        {/* Bottom Fade */}
-        <div
-          className="absolute bottom-0 inset-x-0 h-10 pointer-events-none z-10"
-          style={{ background: "linear-gradient(to bottom, transparent, var(--bg-card))" }}
-        />
-      </div>
-
-      {/* Card Content Body */}
-      <div className="flex flex-col flex-1 gap-5" style={{ padding: "28px" }}>
-        <div className="flex-1">
-          {/* Meta row */}
-          <div className="flex items-center justify-between mb-2.5">
-            <span
-              className="text-[9px] font-mono tracking-[0.18em] font-bold uppercase"
-              style={{ color: project.accentColor }}
-            >
-              {project.id} — {project.category}
-            </span>
-            <ArrowUpRight size={16} className="text-white/40 group-hover:text-[var(--accent)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-          </div>
-
-          {/* Title */}
-          <h3 className="font-display font-bold text-[18px] md:text-[20px] text-white mb-2.5 leading-[1.25] group-hover:text-[var(--accent)] transition-colors duration-300">
-            {project.title}
-          </h3>
-
-          {/* Description */}
-          <p className="text-[13px] text-[var(--text-secondary)] leading-[1.7] line-clamp-3">
-            {project.description}
-          </p>
-        </div>
-
-        {/* Tech Tags */}
-        <div className="pt-4 border-t border-white/[0.05]">
-          <div className="flex flex-wrap gap-1.5">
-            {project.tags.map((tag) => (
-              <span key={tag} className="tech-pill">{tag}</span>
-            ))}
-          </div>
-        </div>
-      </div>
-    </motion.article>
-  );
-}
-
-/* ── Main SelectedWork Section ── */
+/* ── Main Horizontal Panels Component (CodePen GSAP Pin & Scrub) ── */
 export default function SelectedWork() {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: "-80px" });
+  const panelsSectionRef = useRef<HTMLElement>(null);
+  const panelsContainerRef = useRef<HTMLDivElement>(null);
+  const tweenRef = useRef<gsap.core.Tween | null>(null);
+  const currentPanelRef = useRef(0);
+  const isScrollingPanelRef = useRef(false);
+  const selectedProjectRef = useRef<ProjectType | null>(null);
+
+  const [activePanel, setActivePanel] = useState(0);
   const [selectedProject, setSelectedProject] = useState<ProjectType | null>(null);
 
-  const [featured, ...rest] = projects;
+  useEffect(() => {
+    selectedProjectRef.current = selectedProject;
+  }, [selectedProject]);
+
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+    const panelsContainer = panelsContainerRef.current;
+    const section = panelsSectionRef.current;
+    if (!panelsContainer || !section) return;
+
+    const timer = setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 200);
+
+    const ctx = gsap.context(() => {
+      const panels = gsap.utils.toArray<HTMLElement>("#panels-container .panel");
+      if (panels.length <= 1) return;
+
+      const totalPanels = panels.length;
+
+      // GSAP Horizontal Pinned ScrollTrigger Tween
+      const tween = gsap.to(panels, {
+        xPercent: -100 * (totalPanels - 1),
+        ease: "none",
+        scrollTrigger: {
+          trigger: panelsContainer,
+          pin: true,
+          start: "top top",
+          scrub: 0.35,
+          end: () => "+=" + (panelsContainer.offsetWidth - window.innerWidth),
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const index = Math.round(self.progress * (totalPanels - 1));
+            currentPanelRef.current = index;
+            setActivePanel(index);
+          },
+        },
+      });
+
+      tweenRef.current = tween;
+    }, section);
+
+    // Single wheel scroll advances/retreats one project panel at a time
+    const handleWheel = (e: WheelEvent) => {
+      if (selectedProjectRef.current) return;
+      const st = tweenRef.current?.scrollTrigger;
+      if (!st) return;
+
+      const y = window.scrollY;
+      const inSection = st.isActive || (y >= st.start - 2 && y <= st.end + 2);
+      if (!inSection) return;
+
+      if (Math.abs(e.deltaY) < 4) return;
+
+      const dir = e.deltaY > 0 ? 1 : -1;
+      const curr = currentPanelRef.current;
+      const next = curr + dir;
+      const maxIndex = projects.length; // 4 projects + 1 wrap-up panel = 5 panels (0..4)
+
+      if (next >= 0 && next <= maxIndex) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (!isScrollingPanelRef.current) {
+          isScrollingPanelRef.current = true;
+          navigateToPanel(next, 0.75);
+          setTimeout(() => {
+            isScrollingPanelRef.current = false;
+          }, 650);
+        }
+      }
+    };
+
+    window.addEventListener("wheel", handleWheel, { passive: false, capture: true });
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("wheel", handleWheel, { capture: true });
+      ctx.revert();
+    };
+  }, []);
+
+  // Smooth Navigation to specific panel index
+  const navigateToPanel = (index: number, duration = 0.85) => {
+    const tween = tweenRef.current;
+    const panelsContainer = panelsContainerRef.current;
+    if (!tween || !tween.scrollTrigger || !panelsContainer) return;
+
+    const totalPanels = projects.length + 1; // 4 projects + 1 wrap-up panel
+    const clamped = Math.max(0, Math.min(index, totalPanels - 1));
+    currentPanelRef.current = clamped;
+    setActivePanel(clamped);
+
+    const totalScroll = tween.scrollTrigger.end - tween.scrollTrigger.start;
+    const progress = clamped / (totalPanels - 1);
+    const targetY = Math.round(tween.scrollTrigger.start + progress * totalScroll);
+
+    if (window.__lenis) {
+      window.__lenis.scrollTo(targetY, { duration, lock: true });
+    } else {
+      gsap.to(window, {
+        scrollTo: { y: targetY, autoKill: false },
+        duration,
+        ease: "power2.inOut",
+      });
+    }
+  };
+
+  const totalPanelsCount = projects.length + 1; // 4 projects + panel 5
 
   return (
-    <section id="work" className="section-pad">
-      <div className="container-main">
-
-        {/* Header */}
-        <motion.div
-          ref={ref}
-          initial={{ opacity: 0, y: 28 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.65, ease }}
-          className="mb-16"
-        >
-          <div className="section-label mb-5">Selected Work</div>
-          <h2 className="font-display font-black tracking-tight text-white mb-4"
-            style={{ fontSize: "clamp(2rem, 4vw, 3.25rem)" }}>
-            Projects That Ship
-          </h2>
-          <p className="text-[var(--text-secondary)] text-[15px] max-w-md leading-relaxed">
-            Click on any project to open detailed view &amp; sneak peek screenshot galleries.
-          </p>
-        </motion.div>
-
-        {/* Grid */}
-        <div className="space-y-6">
-          {/* Featured Row */}
-          <div className="grid lg:grid-cols-1 gap-6">
-            <ProjectCard
-              project={featured}
-              index={0}
-              featured
-              onOpenModal={(p) => setSelectedProject(p)}
-            />
+    <>
+      {/* Horizontal Panels Section */}
+      <section
+        id="work"
+        ref={panelsSectionRef}
+        className="relative w-full overflow-hidden bg-[var(--bg-primary)] select-none"
+      >
+        {/* Fixed Top/Side Quick Nav Anchor Bar */}
+        <div className="absolute top-4 md:top-6 inset-x-0 z-30 flex items-center justify-between px-4 sm:px-6 md:px-12 pointer-events-none">
+          <div className="flex items-center gap-2.5 md:gap-3">
+            <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-pulse" />
+            <span className="font-mono text-[10px] sm:text-xs text-white/50 tracking-[0.16em] sm:tracking-[0.2em] uppercase">
+              <span className="sm:hidden">Selected Work</span>
+              <span className="hidden sm:inline">Selected Work / Horizontal Showcase</span>
+            </span>
           </div>
 
-          {/* Grid Row */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {rest.map((p, i) => (
-              <ProjectCard
-                key={p.id}
-                project={p}
-                index={i + 1}
-                onOpenModal={(proj) => setSelectedProject(proj)}
+          {/* Quick Panel Anchor Dots */}
+          <div className="flex items-center gap-2 pointer-events-auto bg-black/60 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/10">
+            {Array.from({ length: totalPanelsCount }).map((_, i) => (
+              <button
+                key={i}
+                onClick={() => navigateToPanel(i)}
+                className={`transition-all duration-300 rounded-full ${
+                  i === activePanel
+                    ? "w-6 h-2 bg-[var(--accent)]"
+                    : "w-2 h-2 bg-white/20 hover:bg-white/50"
+                }`}
+                title={`Jump to Panel ${i + 1}`}
               />
             ))}
           </div>
         </div>
-      </div>
+
+        {/* Panels Container (width: 500% = 5 full-screen horizontal panels) */}
+        <div
+          id="panels-container"
+          ref={panelsContainerRef}
+          className="flex flex-nowrap h-[100svh] w-[500%] will-change-transform"
+        >
+          {/* Projects Panels: 1 to 4 */}
+          {projects.map((project, idx) => {
+            const panelNumber = idx + 1;
+            const hasPrev = idx > 0;
+            const hasNext = true; // Always has next panel
+
+            return (
+              <article
+                key={project.id}
+                id={`panel-${panelNumber}`}
+                className="panel relative w-[100vw] h-[100svh] flex-shrink-0 flex items-center px-4 sm:px-10 md:px-16 lg:px-24 overflow-hidden"
+              >
+                {/* Giant Architectural Background Number */}
+                <h2 className="panel__number pointer-events-none">
+                  {panelNumber}
+                </h2>
+
+                <div className="container-main w-full max-w-7xl mx-auto relative z-10 pt-14 pb-6 md:pt-16 md:pb-12">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 lg:gap-12 items-center">
+                    {/* Left Column (col-6/7): Visual Showcase */}
+                    <div className="lg:col-span-7">
+                      <PanelVisual
+                        project={project}
+                        onOpenModal={() => setSelectedProject(project)}
+                      />
+                    </div>
+
+                    {/* Right Column (col-6/5): Project Info & Navigation */}
+                    <div className="lg:col-span-5 flex flex-col justify-between space-y-3 sm:space-y-4 md:space-y-6">
+                      <div className="space-y-2.5 sm:space-y-4">
+                        {/* Category & Live Badge */}
+                        <div className="flex items-center gap-3">
+                          <span
+                            className="font-mono text-[10px] uppercase tracking-widest font-bold px-3 py-1 rounded-full"
+                            style={{
+                              color: project.accentColor,
+                              backgroundColor: `${project.accentColor}18`,
+                              border: `1px solid ${project.accentColor}35`,
+                            }}
+                          >
+                            {project.category}
+                          </span>
+                          <span className="text-[11px] font-mono text-white/40">
+                            Project {project.id} of 04
+                          </span>
+                        </div>
+
+                        {/* Title */}
+                        <h3 className="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-white leading-tight">
+                          {project.title}
+                        </h3>
+
+                        {/* Description */}
+                        <p className="text-sm md:text-base text-[var(--text-secondary)] leading-relaxed line-clamp-3 md:line-clamp-4">
+                          {project.description}
+                        </p>
+
+                        {/* Tech tags */}
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          {project.tags.map((tag) => (
+                            <span key={tag} className="tech-pill">
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Action & Anchor Navigation Row */}
+                      <div className="pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+                        <div className="flex items-center gap-3">
+                          <button
+                            onClick={() => setSelectedProject(project)}
+                            className="btn-primary text-xs font-mono"
+                            style={{
+                              backgroundColor: project.accentColor,
+                              color: "#000",
+                            }}
+                          >
+                            Explore Case Study
+                            <ArrowUpRight size={14} />
+                          </button>
+                        </div>
+
+                        {/* Panels Navigation: Prev / Next Anchor Links */}
+                        <div className="panels-navigation flex items-center gap-3">
+                          {hasPrev && (
+                            <div className="nav-panel">
+                              <button
+                                onClick={() => navigateToPanel(idx - 1)}
+                                className="anchor px-4 py-2 text-xs font-mono rounded-lg border border-white/15 bg-white/[0.04] text-white/75 hover:text-white hover:border-[var(--accent)] transition-all flex items-center gap-1.5"
+                              >
+                                <ChevronLeft size={14} />
+                                Prev
+                              </button>
+                            </div>
+                          )}
+
+                          {hasNext && (
+                            <div className="nav-panel">
+                              <button
+                                onClick={() => navigateToPanel(idx + 1)}
+                                className="anchor px-4 py-2 text-xs font-mono rounded-lg border border-white/15 bg-white/[0.04] text-white/75 hover:text-white hover:border-[var(--accent)] transition-all flex items-center gap-1.5"
+                              >
+                                Next
+                                <ChevronRight size={14} />
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+
+          {/* Panel 5: Grand Transition to Skills & Experience */}
+          <article
+            id="panel-5"
+            className="panel relative w-[100vw] h-[100svh] flex-shrink-0 flex items-center px-6 sm:px-10 md:px-16 lg:px-24 overflow-hidden"
+          >
+            <h2 className="panel__number pointer-events-none">5</h2>
+
+            <div className="container-main w-full max-w-5xl mx-auto relative z-10 text-center flex flex-col items-center">
+              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-[var(--border-accent)] bg-[var(--accent-glow-subtle)] text-[11px] font-mono text-[var(--accent)] mb-6">
+                <Sparkles size={13} />
+                <span>End of Selected Work Showcase</span>
+              </div>
+
+              <h2 className="font-display font-black text-3xl sm:text-5xl lg:text-6xl text-white mb-6 tracking-tight leading-tight">
+                Engineering at Scale, <br />
+                <span className="text-gradient">From Concept to Deployment.</span>
+              </h2>
+
+              <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-2xl mb-8 leading-relaxed">
+                Explore the technical capabilities, full-stack architecture skills, and backend systems powering these production applications.
+              </p>
+
+              <div className="flex flex-wrap items-center justify-center gap-4">
+                <button
+                  onClick={() => {
+                    const skillsEl = document.querySelector("#skills");
+                    if (skillsEl && window.__lenis) {
+                      window.__lenis.scrollTo(skillsEl, { duration: 1.2 });
+                    } else if (skillsEl) {
+                      skillsEl.scrollIntoView({ behavior: "smooth" });
+                    }
+                  }}
+                  className="btn-primary gap-2 text-xs font-mono"
+                >
+                  Explore Core Stack
+                  <ArrowRight size={14} />
+                </button>
+
+                <div className="nav-panel">
+                  <button
+                    onClick={() => navigateToPanel(3)}
+                    className="anchor px-5 py-3 text-xs font-mono rounded-lg border border-white/15 bg-white/[0.04] text-white/75 hover:text-white hover:border-[var(--accent)] transition-all flex items-center gap-2"
+                  >
+                    <ChevronLeft size={14} />
+                    Back to Panel 4
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
 
       {/* Interactive Window Modal */}
       <AnimatePresence>
@@ -554,6 +729,6 @@ export default function SelectedWork() {
           />
         )}
       </AnimatePresence>
-    </section>
+    </>
   );
 }

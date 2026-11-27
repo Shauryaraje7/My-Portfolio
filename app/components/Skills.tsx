@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { Globe, Server, Smartphone, Database, Cloud, Cpu } from "lucide-react";
 import { skills } from "@/app/data/portfolio";
+import KineticHeading from "./KineticHeading";
 
 const ease = [0.16, 1, 0.3, 1] as const;
 
@@ -48,10 +49,11 @@ export default function Skills() {
           className="mb-16"
         >
           <div className="section-label mb-5">Capabilities</div>
-          <h2 className="font-display font-black tracking-tight text-white mb-4"
-            style={{ fontSize: "clamp(2rem, 4vw, 3.25rem)" }}>
-            What I Build
-          </h2>
+          <KineticHeading
+            text="What I Build"
+            className="font-display font-black tracking-tight text-white mb-4 text-[clamp(2rem,4vw,3.25rem)]"
+            accentIndices={[2]}
+          />
           <p className="text-[var(--text-secondary)] text-[15px] max-w-md leading-relaxed">
             A full-stack engineer who ships across every layer — from UI to infrastructure.
           </p>

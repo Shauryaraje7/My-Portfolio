@@ -256,9 +256,8 @@ export const labProjects = [
 ];
 
 export const about = {
-  bio: "I'm a Computer Science student and full-stack developer who enjoys turning messy ideas into usable products. I've worked across startups, client projects and my own products, building web applications, mobile apps, ERP systems and AI-powered platforms.",
-  university: "VIT Bhopal University",
-  degree: "B.Tech Computer Science & Engineering",
-  focus: "Web & Application Development",
-  graduation: "August 2027",
+  bio: "I'm a Computer Science student and Full-Stack Developer who builds end-to-end products — from scalable architectures and backend systems to web apps, mobile apps, and AI-powered platforms.",
+  bioSecondary: "I've partnered with startups and clients across healthcare, education, and SaaS, and I also build technology products through Liomonk. Great software isn't just code — it's understanding real problems, making thoughtful engineering decisions, and shipping products people actually use.",
+  focus: "Web, Mobile, Backend & AI Platforms",
+  domains: "Healthcare · Education · SaaS",
 };

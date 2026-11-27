@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
-import { GraduationCap, MapPin, Zap } from "lucide-react";
+import { Layers, MapPin, Zap } from "lucide-react";
 import { about, personalInfo } from "@/app/data/portfolio";
 
 const ease = [0.16, 1, 0.3, 1] as const;
@@ -38,9 +38,14 @@ export default function About() {
               <span className="text-gradient">about me.</span>
             </h2>
 
-            <p className="text-[15px] md:text-[16px] text-[var(--text-secondary)] leading-[1.8] mb-8 max-w-lg">
-              {about.bio}
-            </p>
+            <div className="space-y-4 mb-8 max-w-lg">
+              <p className="text-[15px] md:text-[16px] text-[var(--text-secondary)] leading-[1.8]">
+                {about.bio}
+              </p>
+              <p className="text-[14px] md:text-[15px] text-[var(--text-secondary)]/85 leading-[1.8]">
+                {about.bioSecondary}
+              </p>
+            </div>
 
             {/* Quick facts */}
             <div className="space-y-3">
@@ -66,24 +71,26 @@ export default function About() {
             transition={{ duration: 0.75, delay: 0.15, ease }}
             className="flex flex-col gap-3"
           >
-            {/* Education card */}
+            {/* Engineering Approach card */}
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-white/10 transition-colors duration-300 group" style={{ padding: "28px" }}>
               <div className="flex items-start gap-4">
                 <div className="w-10 h-10 rounded-xl border border-[var(--border-subtle)] flex items-center justify-center flex-shrink-0 group-hover:border-[rgba(0,255,136,0.25)] group-hover:bg-[rgba(0,255,136,0.05)] transition-all duration-300">
-                  <GraduationCap size={16} className="text-[var(--text-muted)] group-hover:text-[var(--accent)] transition-colors duration-300" />
+                  <Layers size={16} className="text-[var(--text-muted)] group-hover:text-[var(--accent)] transition-colors duration-300" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[8px] font-mono tracking-[0.2em] text-[var(--accent)] mb-2">EDUCATION</p>
+                  <p className="text-[8px] font-mono tracking-[0.2em] text-[var(--accent)] mb-2">APPROACH</p>
                   <h3 className="font-display font-bold text-white text-[15px] mb-1 leading-snug">
-                    {about.university}
+                    End-to-End Product Engineering
                   </h3>
-                  <p className="text-[12px] text-[var(--text-secondary)]">{about.degree}</p>
+                  <p className="text-[12px] text-[var(--text-secondary)]">
+                    Architecture, full-stack systems &amp; production delivery
+                  </p>
                   <p className="text-[11px] font-mono text-[var(--text-muted)] mt-0.5">{about.focus}</p>
                 </div>
               </div>
               <div className="mt-5 pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between">
-                <span className="text-[10px] font-mono text-[var(--text-muted)]">Expected Graduation</span>
-                <span className="text-[11px] font-mono font-bold text-[var(--accent)]">{about.graduation}</span>
+                <span className="text-[10px] font-mono text-[var(--text-muted)]">Domains</span>
+                <span className="text-[11px] font-mono font-bold text-[var(--accent)]">{about.domains}</span>
               </div>
             </div>
 

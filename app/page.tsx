@@ -4,8 +4,10 @@ import { useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import CursorGlow from "./components/CursorGlow";
 import Navbar from "./components/Navbar";
+import SmoothScrollProvider from "./components/SmoothScrollProvider";
 import Hero from "./components/Hero";
 import SelectedWork from "./components/SelectedWork";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Skills from "./components/Skills";
 import Experience from "./components/Experience";
 import Process from "./components/Process";
@@ -82,10 +84,15 @@ function Divider() {
 /* ── Page ── */
 export default function Home() {
   const [loading, setLoading] = useState(true);
-  const finish = useCallback(() => setLoading(false), []);
+  const finish = useCallback(() => {
+    setLoading(false);
+    setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 150);
+  }, []);
 
   return (
-    <>
+    <SmoothScrollProvider>
       <AnimatePresence mode="wait">
         {loading && <PageLoader key="loader" onComplete={finish} />}
       </AnimatePresence>
@@ -134,6 +141,6 @@ export default function Home() {
           </main>
         </>
       )}
-    </>
+    </SmoothScrollProvider>
   );
 }
